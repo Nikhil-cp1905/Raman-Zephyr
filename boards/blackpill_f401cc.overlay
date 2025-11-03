@@ -1,0 +1,147 @@
+
+
+/ {
+    aliases {
+        ccd-adc = &adc1;
+        ccd-icg = &pwm2;
+        ccd-sh = &pwm5;
+        ccd-fm = &pwm3;
+    };
+
+    ccd_config {
+        compatible = "tcd1304g-ccd";
+        status = "okay";
+        label = "CCD_TCD1304G";
+        
+        buffer-size = <6000>;
+        
+        /* GPIO assignments */
+        icg-pwm = <&pwm2 1>;  /* TIM2 CH1 - PA5 */
+        sh-pwm = <&pwm5 3>;   /* TIM5 CH3 - PA2 */
+        fm-pwm = <&pwm3 1>;   /* TIM3 CH1 - PA6 */
+        
+        /* ADC configuration */
+        adc-channel = <3>;    /* ADC1_IN3 - PA3 */
+        adc-trigger = <&timer4>;
+    };
+};
+
+&clk_hse {
+    clock-frequency = <DT_FREQ_M(25)>;
+    status = "okay";
+};
+
+&pll {
+    div-m = <25>;
+    mul-n = <336>;
+    div-p = <4>;
+    div-q = <7>;
+    clocks = <&clk_hse>;
+    status = "okay";
+};
+
+&rcc {
+    clocks = <&pll>;
+    clock-frequency = <DT_FREQ_M(84)>;
+    ahb-prescaler = <1>;
+    apb1-prescaler = <2>;
+    apb2-prescaler = <1>;
+};
+
+/* ADC Configuration */
+&adc1 {
+    status = "okay";
+    pinctrl-0 = <&adc1_in3_pa3>;
+    pinctrl-names = "default";
+    #address-cells = <1>;
+    #size-cells = <0>;
+    
+    channel@3 {
+        reg = <3>;
+        zephyr,gain = "ADC_GAIN_1";
+        zephyr,reference = "ADC_REF_INTERNAL";
+        zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+        zephyr,resolution = <12>;
+    };
+};
+
+/* DMA Configuration for ADC */
+&dma2 {
+    status = "okay";
+};
+
+/* Timer 2 - ICG Signal */
+&timers2 {
+    status = "okay";
+    st,prescaler = <0>;
+    
+    pwm2: pwm {
+        status = "okay";
+        pinctrl-0 = <&tim2_ch1_pa5>;
+        pinctrl-names = "default";
+    };
+};
+
+/* Timer 3 - Master Clock (fM) */
+&timers3 {
+    status = "okay";
+    st,prescaler = <0>;
+    
+    pwm3: pwm {
+        status = "okay";
+        pinctrl-0 = <&tim3_ch1_pa6>;
+        pinctrl-names = "default";
+    };
+};
+
+/* Timer 4 - ADC Trigger */
+&timers4 {
+    status = "okay";
+    st,prescaler = <0>;
+};
+
+/* Timer 5 - SH Signal */
+&timers5 {
+    status = "okay";
+    st,prescaler = <0>;
+    
+    pwm5: pwm {
+        status = "okay";
+        pinctrl-0 = <&tim5_ch3_pa2>;
+        pinctrl-names = "default";
+    };
+};
+
+/* USB Configuration */
+&usb {
+    status = "okay";
+    pinctrl-0 = <&usb_dm_pa11 &usb_dp_pa12>;
+    pinctrl-names = "default";
+};
+
+/* Pin Control */
+&pinctrl {
+    adc1_in3_pa3: adc1_in3_pa3 {
+        pinmux = <STM32_PINMUX('A', 3, ANALOG)>;
+    };
+    
+    tim2_ch1_pa5: tim2_ch1_pa5 {
+        pinmux = <STM32_PINMUX('A', 5, AF1)>;
+    };
+    
+    tim3_ch1_pa6: tim3_ch1_pa6 {
+        pinmux = <STM32_PINMUX('A', 6, AF2)>;
+    };
+    
+    tim5_ch3_pa2: tim5_ch3_pa2 {
+        pinmux = <STM32_PINMUX('A', 2, AF2)>;
+    };
+    
+    usb_dm_pa11: usb_dm_pa11 {
+        pinmux = <STM32_PINMUX('A', 11, AF10)>;
+    };
+    
+    usb_dp_pa12: usb_dp_pa12 {
+        pinmux = <STM32_PINMUX('A', 12, AF10)>;
+    };
+};
