@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "Raman Spectroscopy CCD Application"
+
+config CCD_BUFFER_SIZE
+	int "CCD pixel buffer size"
+	default 6000
+	range 1000 10000
+	help
+	  Number of pixels to capture from TCD1304G CCD sensor.
+	  Default is 6000 pixels.
+
+config CCD_ADC_RESOLUTION
+	int "ADC resolution in bits"
+	default 12
+	range 8 16
+	help
+	  ADC resolution for pixel sampling.
+	  Typically 12-bit for STM32F4 series.
+
+config CCD_ADC_CHANNEL
+	int "ADC channel for CCD output"
+	default 3
+	range 0 18
+	help
+	  ADC channel connected to CCD analog output.
+	  Default is channel 3 (PA3).
+
+config USB_TX_BUFFER_SIZE
+	int "USB transmit buffer size"
+	default 12000
+	help
+	  Size of USB transmission buffer in bytes.
+	  Should be at least 2x CCD_BUFFER_SIZE for 16-bit samples.
+
+config ACQUISITION_TIMEOUT_MS
+	int "CCD acquisition timeout in milliseconds"
+	default 5000
+	range 1000 30000
+	help
+	  Maximum time to wait for CCD acquisition completion.
+
+config USB_CONNECT_TIMEOUT_MS
+	int "USB connection timeout in milliseconds"
+	default 10000
+	range 1000 60000
+	help
+	  Maximum time to wait for USB connection on startup.
+
+config ENABLE_CCD_CALIBRATION
+	bool "Enable CCD calibration mode"
+	default n
+	help
+	  Enable calibration routines for CCD offset and gain.
+
+config ENABLE_USB_DEBUG
+	bool "Enable USB debug messages"
+	default n
+	help
+	  Enable verbose USB communication debugging.
+
+source "Kconfig.zephyr"
